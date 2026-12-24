@@ -40,10 +40,7 @@ iconFile="lqdfxspeacefulbliss_logo.png" #optional
 authors="LqDFx"
 
 # The description text for the mod (multi line!) (#mandatory)
-description='''
-Peaceful experience with Mob spawning.
-Mobs will not not attack the player unless provoked.
-'''
+description='''Peaceful experience with Mob spawning. Mobs will not not attack the player unless provoked.'''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
 #[[mixins]]
