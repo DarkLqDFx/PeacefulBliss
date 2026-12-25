@@ -14,6 +14,9 @@ public final class MobAggressionData {
     // Last time (game ticks) the mob was set to aggressive
     private long lastAggressionTimestamp;
 
+    // True for mobs whose spawn type keeps them vanilla for good (spawners, events, jockeys...)
+    private boolean alwaysVanilla;
+
     public MobAggressionData() {
         this.mobAggression = 0;
         this.lastAggressionTimestamp = 0L;
@@ -22,6 +25,18 @@ public final class MobAggressionData {
     public MobAggressionData(int mobAggression, long lastAggressionTimestamp) {
         this.mobAggression = mobAggression;
         this.lastAggressionTimestamp = lastAggressionTimestamp;
+    }
+
+    public static MobAggressionData alwaysVanilla() {
+        MobAggressionData data = new MobAggressionData(0, 0);
+        data.alwaysVanilla = true;
+        return data;
+    }
+
+    public MobAggressionData copy() {
+        MobAggressionData data = new MobAggressionData(mobAggression, lastAggressionTimestamp);
+        data.alwaysVanilla = alwaysVanilla;
+        return data;
     }
 
     // -----------------------------
@@ -44,6 +59,10 @@ public final class MobAggressionData {
         this.lastAggressionTimestamp = value;
     }
 
+    public boolean isAlwaysVanilla() {
+        return alwaysVanilla;
+    }
+
     // -----------------------------
     // NBT Serialization
     // -----------------------------
@@ -52,13 +71,16 @@ public final class MobAggressionData {
         CompoundTag tag = new CompoundTag();
         tag.putInt("mob_aggression", mobAggression);
         tag.putLong("aggression_timestamp", lastAggressionTimestamp);
+        if (alwaysVanilla) tag.putBoolean("always_vanilla", true);
         return tag;
     }
 
     public static MobAggressionData load(CompoundTag tag) {
         int aggression = tag.getInt("mob_aggression").orElse(0);
         long timestamp = tag.getLong("aggression_timestamp").orElse(0L);
-        return new MobAggressionData(aggression, timestamp);
+        MobAggressionData data = new MobAggressionData(aggression, timestamp);
+        data.alwaysVanilla = tag.getBoolean("always_vanilla").orElse(false);
+        return data;
     }
 
 }

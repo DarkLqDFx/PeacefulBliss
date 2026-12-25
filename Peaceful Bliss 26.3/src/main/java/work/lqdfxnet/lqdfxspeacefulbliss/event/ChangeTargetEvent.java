@@ -24,6 +24,7 @@ public class ChangeTargetEvent {
         if (!(entity instanceof Mob mob)) return;
         if (mob.getType().getCategory() != MobCategory.MONSTER) return;
         if (entity.level().isClientSide()) return;
+        if (AggressionManager.staysVanilla(mob)) return;
 
         MobAggressionData data = AggressionManager.get(mob);
         long now = mob.level().getGameTime();

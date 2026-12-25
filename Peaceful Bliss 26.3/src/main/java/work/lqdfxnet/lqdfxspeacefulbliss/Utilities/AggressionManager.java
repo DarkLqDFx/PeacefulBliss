@@ -2,6 +2,8 @@ package work.lqdfxnet.lqdfxspeacefulbliss.Utilities;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.Level;
+import work.lqdfxnet.lqdfxspeacefulbliss.Config;
 
 import java.util.Map;
 import java.util.UUID;
@@ -14,8 +16,18 @@ public final class AggressionManager {
         return CACHE.computeIfAbsent(mob.getUUID(), uuid -> loadFromEntity(mob));
     }
 
+    // Excluded mobs, mobs from spawners, events, jockeys etc. and mobs in an unpacified Nether are left alone.
+    // The Nether rule follows where the mob is now, so it changes when the mob goes through a portal.
+    public static boolean staysVanilla(Mob mob) {
+        return Config.isExcluded(mob) || isInVanillaNether(mob) || get(mob).isAlwaysVanilla();
+    }
+
+    private static boolean isInVanillaNether(Mob mob) {
+        return !Config.peaceful_nether.getAsBoolean() && mob.level().dimension() == Level.NETHER;
+    }
+
     public static void update(Mob mob, MobAggressionData data) {
-        CACHE.put(mob.getUUID(), data);
+        CACHE.replace(mob.getUUID(), data);
         saveToEntity(mob, data);
 
     }

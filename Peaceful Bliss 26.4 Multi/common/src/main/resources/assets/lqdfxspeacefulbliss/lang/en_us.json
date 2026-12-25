@@ -1,0 +1,17 @@
+{
+  "lqdfxspeacefulbliss.configuration.title": "LqDFx's Peaceful Bliss Configs",
+  "lqdfxspeacefulbliss.configuration.common.title": "LqDFx's Peaceful Bliss Configs",
+  "lqdfxspeacefulbliss.configuration.debug_output": "Debug Output (DEV Option)",
+  "lqdfxspeacefulbliss.configuration.debug_output.tooltip": "Enable Debug Console output. Leave false unless otherwise asked!",
+  "lqdfxspeacefulbliss.configuration.no_surface_spawns": "No Surface Spawns?",
+  "lqdfxspeacefulbliss.configuration.no_surface_spawns.tooltip": "Turn off Overworld surface spawning of Creepers, Skeletons, and Zombies",
+  "lqdfxspeacefulbliss.configuration.exclude_mobs": "Mob Exclusion",
+  "lqdfxspeacefulbliss.configuration.exclude_mobs.tooltip": "Mobs excluded from pacification, will have Vanilla Aggression behavior",
+  "lqdfxspeacefulbliss.configuration.in_nether": "Pacify the Nether?",
+  "lqdfxspeacefulbliss.configuration.in_nether.tooltip": "Allow pacification in the Nether?",
+  "lqdfxspeacefulbliss.configuration.pacify_end": "Pacify the End?",
+  "lqdfxspeacefulbliss.configuration.pacify_end.tooltip": "Skips the Ender Dragon fight: opens the exit portal and one end gateway, and gives the advancement. Place four end crystals on the exit portal to open another gateway.",
+  "lqdfxspeacefulbliss.configuration.cooldown_ticks": "Aggression cooldown",
+  "lqdfxspeacefulbliss.configuration.cooldown_ticks.tooltip": "Aggression cooldown in ticks (min 100 [5 Sec], max 600 [30 sec])",
+  "lqdfxspeacefulbliss.message.all_gateways_open": "All end gateways are already open"
+}

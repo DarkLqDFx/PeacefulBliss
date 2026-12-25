@@ -10,8 +10,6 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.util.thread.SidedThreadGroups;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -42,8 +40,6 @@ public class LqDFxsPeacefulBliss {
         modEventBus.addListener(this::commonSetup);
         NeoForge.EVENT_BUS.register(this);
         NeoForge.EVENT_BUS.register(DamageEvent.class);
-        NeoForge.EVENT_BUS.register(ChangeTargetEvent.class);
-        NeoForge.EVENT_BUS.register(MobEvents.class);
 
         // Register deferred registries
         BLOCKS.register(modEventBus);
@@ -52,7 +48,6 @@ public class LqDFxsPeacefulBliss {
 
 
         // Register config
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modContainer.registerConfig(ModConfig.Type.SYNCED, Config.SPEC);
     }
 

@@ -1,11 +1,12 @@
 package work.lqdfxnet.lqdfxspeacefulbliss.event;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import work.lqdfxnet.lqdfxspeacefulbliss.Config;
@@ -20,6 +21,7 @@ public class MobEvents {
         MobAggressionData data = AggressionManager.get(mob);
 
         if (data.mobAggression() != 2) return;
+        if (AggressionManager.staysVanilla(mob)) return;
 
         long now = mob.level().getGameTime();
         long elapsed;
@@ -72,6 +74,25 @@ public class MobEvents {
 
     }
 
+    // Unloaded, despawned or changed dimension. The data is saved on the mob and loads again when needed.
+    @SubscribeEvent
+    public static void onMobLeaveLevel(EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        if (event.getEntity() instanceof Mob mob) AggressionManager.onMobRemoved(mob);
+    }
+
+    // Hoglin to zoglin, zombie to drowned and so on. The new mob takes over the old mob's aggression.
+    @SubscribeEvent
+    public static void onMobTransformed(LivingConversionEvent.Post event) {
+        if (!(event.getEntity() instanceof Mob oldMob) || !(event.getOutcome() instanceof Mob newMob)) return;
+        if (oldMob.level().isClientSide()) return;
+        if (oldMob.getType().getCategory() != MobCategory.MONSTER || newMob.getType().getCategory() != MobCategory.MONSTER) return;
+
+        // An excluded mob stays vanilla, even if what it turns into isn't on the list
+        AggressionManager.update(newMob, Config.isExcluded(oldMob) ? MobAggressionData.alwaysVanilla() : AggressionManager.get(oldMob).copy());
+        if (oldMob.isRemoved()) AggressionManager.onMobRemoved(oldMob);
+    }
+
     @SubscribeEvent
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
 
@@ -81,12 +102,18 @@ public class MobEvents {
         EntitySpawnReason type = event.getSpawnType();
 
         // Overworld Surface Spawns
-        if (Config.no_surface_spawns.getAsBoolean() && mob.getType() == EntityTypes.CREEPER || mob.getType() == EntityTypes.SKELETON || mob.getType() == EntityTypes.ZOMBIE ) {
-            BlockPos pos =  event.getEntity().getOnPos();
-            if (event.getLevel().canSeeSky(pos)) {
+        if (Config.no_surface_spawns.getAsBoolean() && isSurfaceSpawnMob(mob) && isNaturalSpawn(type) && mob.level().dimension() == Level.OVERWORLD) {
+            // Check the block the mob stands in. The solid block below it never has sky light.
+            if (event.getLevel().canSeeSky(mob.blockPosition())) {
                 event.setSpawnCancelled(true);
                 return;
             }
+        }
+
+        // Forced vanilla spawn types, checked first so they stay vanilla if the exclusion list changes later
+        if (isForcedVanillaSpawn(type)) {
+            AggressionManager.update(mob, MobAggressionData.alwaysVanilla());
+            return;
         }
 
         // Excluded mobs always remain vanilla (state 0)
@@ -95,22 +122,20 @@ public class MobEvents {
             return;
         }
 
-        // Forced vanilla spawn types
-        if (isForcedVanillaSpawn(type)) {
-            AggressionManager.update(mob, new MobAggressionData(0, 0));
-            return;
-        }
-
-        // Peaceful Nether
-        if (!Config.peaceful_nether.getAsBoolean() && mob.level().dimension() == Level.NETHER) {
-            AggressionManager.update(mob, new MobAggressionData(0, 0));
-            return;
-        }
-
         // Default aggression is 1 for Passive Gameplay Mechanics
         // This is for any mob that is missed in the above rules
         int defaultState = 1;
         AggressionManager.update(mob, new MobAggressionData(defaultState, 0));
+    }
+
+    private static boolean isSurfaceSpawnMob(Mob mob) {
+        EntityType<?> type = mob.getType();
+        return type == EntityTypes.CREEPER || type == EntityTypes.SKELETON || type == EntityTypes.ZOMBIE;
+    }
+
+    // Spawners, spawn eggs, commands and events are not surface spawns
+    private static boolean isNaturalSpawn(EntitySpawnReason type) {
+        return type == EntitySpawnReason.NATURAL || type == EntitySpawnReason.CHUNK_GENERATION;
     }
 
     private static boolean isForcedVanillaSpawn(EntitySpawnReason type) {

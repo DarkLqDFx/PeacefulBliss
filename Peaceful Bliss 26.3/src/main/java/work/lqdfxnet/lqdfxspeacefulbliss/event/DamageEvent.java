@@ -20,6 +20,7 @@ public class DamageEvent {
 
         Entity whoDealt = damageSource(event.getSource());
         if (whoDealt == null) return;
+        if (event.getEntity() instanceof Mob target && AggressionManager.staysVanilla(target)) return;
         if ((whoDealt instanceof Mob mob) && (event.getEntity() instanceof Mob mobA)) {
             mobA.setTarget(mob);
             return;
@@ -28,8 +29,6 @@ public class DamageEvent {
         if (!(event.getSource().getEntity() instanceof Player)) return;
         if (!(event.getEntity() instanceof Mob mob)) return;
         if (mob.level().isClientSide()) return;
-
-        if (Config.isExcluded(mob)) return;
 
         MobAggressionData data = AggressionManager.get(mob);
         long now = mob.level().getGameTime();

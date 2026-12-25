@@ -54,7 +54,7 @@ import org.jspecify.annotations.NullMarked;
 }
 
 base {
-    archivesName = "${mod_id}-${project.name}-${libs.minecraft.get().version}"
+    archivesName = "${mod_id}-${project.name}"
 }
 
 java {
@@ -121,7 +121,7 @@ jar {
                 'Implementation-Version': project.jar.archiveVersion,
                 'Implementation-Vendor' : mod_author,
                 'Built-On-Minecraft'    : libs.minecraft.get().version,
-                'MixinConfigs'          : "${mod_id}.mixins.json,${mod_id}.${project.name}.mixins.json",
+                'MixinConfigs'          : "${mod_id}.mixins.json",
         ])
     }
 }
